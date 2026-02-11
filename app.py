@@ -709,6 +709,33 @@ def convert():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/translate', methods=['POST'])
+def translate_text():
+    """使用 Google Translate 免费 API 翻译文本"""
+    import urllib.request
+    import urllib.parse
+    import json as json_mod
+
+    data = request.get_json()
+    text = data.get('text', '')
+    source = data.get('source', 'auto')
+    target = data.get('target', 'en')
+
+    if not text:
+        return jsonify({'error': 'No text provided'}), 400
+
+    try:
+        encoded_text = urllib.parse.quote(text)
+        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source}&tl={target}&dt=t&q={encoded_text}"
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            result = json_mod.loads(resp.read().decode('utf-8'))
+        translated = ''.join([item[0] for item in result[0] if item[0]])
+        return jsonify({'translated': translated})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/info', methods=['POST'])
 def pdf_info():
     """获取 PDF 信息"""

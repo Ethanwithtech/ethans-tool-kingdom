@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,415 +7,424 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
         :root {
-            --bg: #0a0a0a;
-            --bg-card: #141414;
-            --bg-card-hover: #1a1a1a;
-            --border: #2a2a2a;
-            --text: #ffffff;
-            --text-secondary: #888888;
-            --accent: #ffffff;
-            --accent-dim: #333333;
+            --bg: #0a0a0a; --bg-card: #141414; --bg-card-hover: #1a1a1a;
+            --border: #2a2a2a; --text: #ffffff; --text-secondary: #888888;
         }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
         
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
+        .header { padding: 40px 0 20px; text-align: center; position: relative; }
+        .header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80%; max-width:1200px; height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); }
+        .logo { font-size:42px; font-weight:900; letter-spacing:-1px; margin-bottom:8px; background:linear-gradient(135deg,#fff 0%,#888 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .logo .crown { display:inline-block; margin-right:8px; -webkit-text-fill-color:#fff; }
+        .subtitle { color:var(--text-secondary); font-size:16px; font-weight:300; letter-spacing:4px; text-transform:uppercase; }
+        
+        /* Language Switcher */
+        .lang-switch { position:fixed; top:20px; right:24px; z-index:100; display:flex; align-items:center; gap:6px; }
+        .lang-btn { padding:6px 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-secondary); cursor:pointer; font-size:13px; font-family:inherit; transition:all 0.2s; }
+        .lang-btn.active { background:#fff; color:#000; border-color:#fff; font-weight:600; }
+        .lang-btn:hover:not(.active) { border-color:#555; color:#fff; }
+        
+        /* Nav Tabs */
+        .nav-tabs { display:flex; justify-content:center; gap:8px; padding:20px 24px 0; max-width:1200px; margin:0 auto; flex-wrap:wrap; }
+        .nav-tab { padding:10px 24px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-secondary); cursor:pointer; font-size:14px; font-weight:500; font-family:inherit; transition:all 0.2s; text-decoration:none; }
+        .nav-tab.active { background:#fff; color:#000; border-color:#fff; }
+        .nav-tab:hover:not(.active) { border-color:#555; color:#fff; }
+        
+        .container { max-width:1200px; margin:0 auto; padding:30px 24px 80px; }
+        .category { margin-bottom:48px; animation:fadeInUp 0.5s ease forwards; opacity:0; }
+        .category:nth-child(1){animation-delay:.1s} .category:nth-child(2){animation-delay:.2s}
+        .category:nth-child(3){animation-delay:.3s} .category:nth-child(4){animation-delay:.4s}
+        .category:nth-child(5){animation-delay:.5s} .category:nth-child(6){animation-delay:.6s}
+        .category:nth-child(7){animation-delay:.7s}
+        .category-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+        .category-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; background:rgba(255,255,255,0.08); }
+        .category-title { font-size:14px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--text-secondary); }
+        .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+        .tool-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; cursor:pointer; transition:all 0.25s ease; text-decoration:none; color:var(--text); display:flex; align-items:center; gap:14px; position:relative; overflow:hidden; }
+        .tool-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 100%); opacity:0; transition:opacity 0.25s; }
+        .tool-card:hover { border-color:#444; background:var(--bg-card-hover); transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+        .tool-card:hover::before { opacity:1; }
+        .tool-card:active { transform:translateY(0); }
+        .tool-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:rgba(255,255,255,0.06); }
+        .tool-name { font-size:14px; font-weight:500; line-height:1.3; }
+        .tool-card .arrow { margin-left:auto; opacity:0; transform:translateX(-4px); transition:all 0.25s; color:var(--text-secondary); flex-shrink:0; }
+        .tool-card:hover .arrow { opacity:1; transform:translateX(0); }
+        .footer { text-align:center; padding:30px 0; color:var(--text-secondary); font-size:13px; border-top:1px solid var(--border); margin-top:20px; }
+        
+        /* Module pages hidden by default */
+        .module-page { display:none; }
+        .module-page.active { display:block; }
+        
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        @media (max-width:768px) {
+            .logo{font-size:28px} .subtitle{font-size:12px;letter-spacing:2px}
+            .tools-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+            .tool-card{padding:14px;gap:10px} .tool-icon{width:34px;height:34px;font-size:16px}
+            .tool-name{font-size:13px} .container{padding:24px 16px 60px}
+            .lang-switch{top:12px;right:12px} .nav-tabs{padding:16px 12px 0}
+            .nav-tab{padding:8px 16px;font-size:13px}
         }
-        
-        /* Header */
-        .header {
-            padding: 40px 0 20px;
-            text-align: center;
-            position: relative;
-        }
-        
-        .header::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80%;
-            max-width: 1200px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--border), transparent);
-        }
-        
-        .logo {
-            font-size: 42px;
-            font-weight: 900;
-            letter-spacing: -1px;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #fff 0%, #888 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .logo .crown {
-            display: inline-block;
-            margin-right: 8px;
-            -webkit-text-fill-color: #fff;
-        }
-        
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 16px;
-            font-weight: 300;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-        }
-        
-        /* Main Content */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 24px 80px;
-        }
-        
-        /* Category Section */
-        .category {
-            margin-bottom: 48px;
-        }
-        
-        .category-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-        
-        .category-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-        
-        .category-icon.organize { background: rgba(255,255,255,0.08); }
-        .category-icon.optimize { background: rgba(255,255,255,0.08); }
-        .category-icon.convert-to { background: rgba(255,255,255,0.08); }
-        .category-icon.convert-from { background: rgba(255,255,255,0.08); }
-        .category-icon.edit { background: rgba(255,255,255,0.08); }
-        
-        .category-title {
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-        }
-        
-        .tools-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
-        }
-        
-        .tool-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            text-decoration: none;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .tool-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-        
-        .tool-card:hover {
-            border-color: #444;
-            background: var(--bg-card-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-        }
-        
-        .tool-card:hover::before {
-            opacity: 1;
-        }
-        
-        .tool-card:active {
-            transform: translateY(0);
-        }
-        
-        .tool-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            flex-shrink: 0;
-            background: rgba(255,255,255,0.06);
-        }
-        
-        .tool-name {
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.3;
-        }
-        
-        .tool-card .arrow {
-            margin-left: auto;
-            opacity: 0;
-            transform: translateX(-4px);
-            transition: all 0.25s ease;
-            color: var(--text-secondary);
-            flex-shrink: 0;
-        }
-        
-        .tool-card:hover .arrow {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 30px 0;
-            color: var(--text-secondary);
-            font-size: 13px;
-            border-top: 1px solid var(--border);
-            margin-top: 20px;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            .logo { font-size: 28px; }
-            .subtitle { font-size: 12px; letter-spacing: 2px; }
-            .tools-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
-            .tool-card { padding: 14px; gap: 10px; }
-            .tool-icon { width: 34px; height: 34px; font-size: 16px; }
-            .tool-name { font-size: 13px; }
-            .container { padding: 24px 16px 60px; }
-        }
-
-        /* Animations */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .category {
-            animation: fadeInUp 0.5s ease forwards;
-            opacity: 0;
-        }
-        
-        .category:nth-child(1) { animation-delay: 0.1s; }
-        .category:nth-child(2) { animation-delay: 0.2s; }
-        .category:nth-child(3) { animation-delay: 0.3s; }
-        .category:nth-child(4) { animation-delay: 0.4s; }
-        .category:nth-child(5) { animation-delay: 0.5s; }
     </style>
 </head>
 <body>
+    <!-- Language Switch -->
+    <div class="lang-switch">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
+    
     <header class="header">
         <h1 class="logo"><span class="crown">♛</span>Ethan's Tool Kingdom</h1>
-        <p class="subtitle">All-in-one PDF toolkit</p>
+        <p class="subtitle" data-i18n="subtitle">All-in-one PDF toolkit</p>
     </header>
     
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-module="pdf" data-i18n="tab_pdf">PDF Tools</button>
+        <button class="nav-tab" data-module="translate" data-i18n="tab_translate">Translator</button>
+        <button class="nav-tab" data-module="ai" data-i18n="tab_ai">AI UI</button>
+    </nav>
+    
     <main class="container">
-        <!-- ORGANIZE PDF -->
-        <section class="category">
-            <div class="category-header">
-                <div class="category-icon organize">📂</div>
-                <h2 class="category-title">Organize PDF</h2>
-            </div>
-            <div class="tools-grid">
-                <a class="tool-card" href="/tool/merge-pdf">
-                    <div class="tool-icon">🔗</div>
-                    <span class="tool-name">Merge PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/split-pdf">
-                    <div class="tool-icon">✂️</div>
-                    <span class="tool-name">Split PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/remove-pages">
-                    <div class="tool-icon">🗑</div>
-                    <span class="tool-name">Remove Pages</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/extract-pages">
-                    <div class="tool-icon">📄</div>
-                    <span class="tool-name">Extract Pages</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/organize-pdf">
-                    <div class="tool-icon">🔀</div>
-                    <span class="tool-name">Organize PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/scan-to-pdf">
-                    <div class="tool-icon">📷</div>
-                    <span class="tool-name">Scan to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-            </div>
-        </section>
+        <!-- ==================== PDF TOOLS MODULE ==================== -->
+        <div class="module-page active" id="module-pdf">
+            <section class="category">
+                <div class="category-header">
+                    <div class="category-icon">📂</div>
+                    <h2 class="category-title" data-i18n="cat_organize">Organize PDF</h2>
+                </div>
+                <div class="tools-grid">
+                    <a class="tool-card" href="/tool/merge-pdf"><div class="tool-icon">🔗</div><span class="tool-name" data-i18n="merge_pdf">Merge PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/split-pdf"><div class="tool-icon">✂️</div><span class="tool-name" data-i18n="split_pdf">Split PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/remove-pages"><div class="tool-icon">🗑</div><span class="tool-name" data-i18n="remove_pages">Remove Pages</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/extract-pages"><div class="tool-icon">📄</div><span class="tool-name" data-i18n="extract_pages">Extract Pages</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/organize-pdf"><div class="tool-icon">🔀</div><span class="tool-name" data-i18n="organize_pdf">Organize PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/scan-to-pdf"><div class="tool-icon">📷</div><span class="tool-name" data-i18n="scan_to_pdf">Scan to PDF</span><span class="arrow">→</span></a>
+                </div>
+            </section>
+            <section class="category">
+                <div class="category-header">
+                    <div class="category-icon">⚡</div>
+                    <h2 class="category-title" data-i18n="cat_optimize">Optimize PDF</h2>
+                </div>
+                <div class="tools-grid">
+                    <a class="tool-card" href="/tool/compress-pdf"><div class="tool-icon">📦</div><span class="tool-name" data-i18n="compress_pdf">Compress PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/repair-pdf"><div class="tool-icon">🔧</div><span class="tool-name" data-i18n="repair_pdf">Repair PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/ocr-pdf"><div class="tool-icon">👁</div><span class="tool-name" data-i18n="ocr_pdf">OCR PDF</span><span class="arrow">→</span></a>
+                </div>
+            </section>
+            <section class="category">
+                <div class="category-header">
+                    <div class="category-icon">📥</div>
+                    <h2 class="category-title" data-i18n="cat_convert_to">Convert to PDF</h2>
+                </div>
+                <div class="tools-grid">
+                    <a class="tool-card" href="/tool/jpg-to-pdf"><div class="tool-icon">🖼</div><span class="tool-name" data-i18n="jpg_to_pdf">JPG to PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/word-to-pdf"><div class="tool-icon">📝</div><span class="tool-name" data-i18n="word_to_pdf">WORD to PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/pptx-to-pdf"><div class="tool-icon">📊</div><span class="tool-name" data-i18n="pptx_to_pdf">POWERPOINT to PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/excel-to-pdf"><div class="tool-icon">📗</div><span class="tool-name" data-i18n="excel_to_pdf">EXCEL to PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/html-to-pdf"><div class="tool-icon">🌐</div><span class="tool-name" data-i18n="html_to_pdf">HTML to PDF</span><span class="arrow">→</span></a>
+                </div>
+            </section>
+            <section class="category">
+                <div class="category-header">
+                    <div class="category-icon">📤</div>
+                    <h2 class="category-title" data-i18n="cat_convert_from">Convert from PDF</h2>
+                </div>
+                <div class="tools-grid">
+                    <a class="tool-card" href="/tool/pdf-to-jpg"><div class="tool-icon">🖼</div><span class="tool-name" data-i18n="pdf_to_jpg">PDF to JPG</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/pdf-to-word"><div class="tool-icon">📝</div><span class="tool-name" data-i18n="pdf_to_word">PDF to WORD</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/pdf-to-pptx"><div class="tool-icon">📊</div><span class="tool-name" data-i18n="pdf_to_pptx">PDF to POWERPOINT</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/pdf-to-excel"><div class="tool-icon">📗</div><span class="tool-name" data-i18n="pdf_to_excel">PDF to EXCEL</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/pdf-to-pdfa"><div class="tool-icon">📋</div><span class="tool-name" data-i18n="pdf_to_pdfa">PDF to PDF/A</span><span class="arrow">→</span></a>
+                </div>
+            </section>
+            <section class="category">
+                <div class="category-header">
+                    <div class="category-icon">✏️</div>
+                    <h2 class="category-title" data-i18n="cat_edit">Edit PDF</h2>
+                </div>
+                <div class="tools-grid">
+                    <a class="tool-card" href="/tool/rotate-pdf"><div class="tool-icon">🔄</div><span class="tool-name" data-i18n="rotate_pdf">Rotate PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/add-page-numbers"><div class="tool-icon">🔢</div><span class="tool-name" data-i18n="add_page_numbers">Add Page Numbers</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/add-watermark"><div class="tool-icon">💧</div><span class="tool-name" data-i18n="add_watermark">Add Watermark</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/crop-pdf"><div class="tool-icon">✂️</div><span class="tool-name" data-i18n="crop_pdf">Crop PDF</span><span class="arrow">→</span></a>
+                    <a class="tool-card" href="/tool/edit-pdf"><div class="tool-icon">✍️</div><span class="tool-name" data-i18n="edit_pdf">Edit PDF</span><span class="arrow">→</span></a>
+                </div>
+            </section>
+        </div>
         
-        <!-- OPTIMIZE PDF -->
-        <section class="category">
-            <div class="category-header">
-                <div class="category-icon optimize">⚡</div>
-                <h2 class="category-title">Optimize PDF</h2>
-            </div>
-            <div class="tools-grid">
-                <a class="tool-card" href="/tool/compress-pdf">
-                    <div class="tool-icon">📦</div>
-                    <span class="tool-name">Compress PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/repair-pdf">
-                    <div class="tool-icon">🔧</div>
-                    <span class="tool-name">Repair PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/ocr-pdf">
-                    <div class="tool-icon">👁</div>
-                    <span class="tool-name">OCR PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-            </div>
-        </section>
+        <!-- ==================== TRANSLATE MODULE ==================== -->
+        <div class="module-page" id="module-translate">
+            <section class="category" style="animation-delay:0.1s">
+                <div class="category-header">
+                    <div class="category-icon">🌍</div>
+                    <h2 class="category-title" data-i18n="translate_title">Text Translator</h2>
+                </div>
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:200px;">
+                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;" data-i18n="source_lang">Source Language</label>
+                        <select id="sourceLang" style="width:100%;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+                            <option value="auto" data-i18n-opt="auto_detect">Auto Detect</option>
+                            <option value="en">English</option>
+                            <option value="zh-CN">简体中文</option>
+                            <option value="zh-TW">繁體中文</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="ja">日本語</option>
+                            <option value="tl">Filipino</option>
+                            <option value="th">ภาษาไทย</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="ru">Русский</option>
+                            <option value="ko">한국어</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="pt">Português</option>
+                            <option value="ar">العربية</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="it">Italiano</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                        <button id="swapLangs" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;" title="Swap">⇄</button>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;" data-i18n="target_lang">Target Language</label>
+                        <select id="targetLang" style="width:100%;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+                            <option value="en">English</option>
+                            <option value="zh-CN">简体中文</option>
+                            <option value="zh-TW">繁體中文</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="ja">日本語</option>
+                            <option value="tl">Filipino</option>
+                            <option value="th">ภาษาไทย</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="ru">Русский</option>
+                            <option value="ko">한국어</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="pt">Português</option>
+                            <option value="ar">العربية</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="it">Italiano</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:280px;">
+                        <textarea id="sourceText" rows="10" placeholder="Enter text to translate..." data-i18n-ph="enter_text" style="width:100%;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;resize:vertical;outline:none;line-height:1.6;"></textarea>
+                    </div>
+                    <div style="flex:1;min-width:280px;position:relative;">
+                        <textarea id="targetText" rows="10" readonly placeholder="Translation will appear here..." data-i18n-ph="translation_here" style="width:100%;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;resize:vertical;outline:none;line-height:1.6;"></textarea>
+                        <button id="copyResult" style="position:absolute;top:12px;right:12px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;font-size:12px;transition:all 0.2s;" data-i18n="copy">Copy</button>
+                    </div>
+                </div>
+                <button id="translateBtn" style="width:100%;padding:16px;background:#fff;color:#000;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.25s;font-family:inherit;margin-top:16px;letter-spacing:0.5px;" data-i18n="translate_btn">Translate</button>
+                <div id="translateStatus" style="margin-top:12px;font-size:13px;color:var(--text-secondary);text-align:center;display:none;"></div>
+            </section>
+        </div>
         
-        <!-- CONVERT TO PDF -->
-        <section class="category">
-            <div class="category-header">
-                <div class="category-icon convert-to">📥</div>
-                <h2 class="category-title">Convert to PDF</h2>
-            </div>
-            <div class="tools-grid">
-                <a class="tool-card" href="/tool/jpg-to-pdf">
-                    <div class="tool-icon">🖼</div>
-                    <span class="tool-name">JPG to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/word-to-pdf">
-                    <div class="tool-icon">📝</div>
-                    <span class="tool-name">WORD to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/pptx-to-pdf">
-                    <div class="tool-icon">📊</div>
-                    <span class="tool-name">POWERPOINT to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/excel-to-pdf">
-                    <div class="tool-icon">📗</div>
-                    <span class="tool-name">EXCEL to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/html-to-pdf">
-                    <div class="tool-icon">🌐</div>
-                    <span class="tool-name">HTML to PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-            </div>
-        </section>
-        
-        <!-- CONVERT FROM PDF -->
-        <section class="category">
-            <div class="category-header">
-                <div class="category-icon convert-from">📤</div>
-                <h2 class="category-title">Convert from PDF</h2>
-            </div>
-            <div class="tools-grid">
-                <a class="tool-card" href="/tool/pdf-to-jpg">
-                    <div class="tool-icon">🖼</div>
-                    <span class="tool-name">PDF to JPG</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/pdf-to-word">
-                    <div class="tool-icon">📝</div>
-                    <span class="tool-name">PDF to WORD</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/pdf-to-pptx">
-                    <div class="tool-icon">📊</div>
-                    <span class="tool-name">PDF to POWERPOINT</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/pdf-to-excel">
-                    <div class="tool-icon">📗</div>
-                    <span class="tool-name">PDF to EXCEL</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/pdf-to-pdfa">
-                    <div class="tool-icon">📋</div>
-                    <span class="tool-name">PDF to PDF/A</span>
-                    <span class="arrow">→</span>
-                </a>
-            </div>
-        </section>
-        
-        <!-- EDIT PDF -->
-        <section class="category">
-            <div class="category-header">
-                <div class="category-icon edit">✏️</div>
-                <h2 class="category-title">Edit PDF</h2>
-            </div>
-            <div class="tools-grid">
-                <a class="tool-card" href="/tool/rotate-pdf">
-                    <div class="tool-icon">🔄</div>
-                    <span class="tool-name">Rotate PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/add-page-numbers">
-                    <div class="tool-icon">🔢</div>
-                    <span class="tool-name">Add Page Numbers</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/add-watermark">
-                    <div class="tool-icon">💧</div>
-                    <span class="tool-name">Add Watermark</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/crop-pdf">
-                    <div class="tool-icon">✂️</div>
-                    <span class="tool-name">Crop PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-                <a class="tool-card" href="/tool/edit-pdf">
-                    <div class="tool-icon">✍️</div>
-                    <span class="tool-name">Edit PDF</span>
-                    <span class="arrow">→</span>
-                </a>
-            </div>
-        </section>
+        <!-- ==================== AI UI MODULE ==================== -->
+        <div class="module-page" id="module-ai">
+            <section class="category" style="animation-delay:0.1s">
+                <div class="category-header">
+                    <div class="category-icon">🤖</div>
+                    <h2 class="category-title" data-i18n="ai_title">AI UI - Smart Interaction</h2>
+                </div>
+                <div style="text-align:center;padding:40px 20px;">
+                    <div style="font-size:64px;margin-bottom:24px;">🤖</div>
+                    <h3 style="font-size:24px;font-weight:700;margin-bottom:12px;" data-i18n="ai_heading">AI Interactive Interface</h3>
+                    <p style="color:var(--text-secondary);font-size:15px;line-height:1.8;max-width:600px;margin:0 auto 32px;" data-i18n="ai_desc">Access our AI-powered interactive documentation and explore the full capabilities of Ethan's intelligent tools.</p>
+                    <a href="https://doc.weixin.qq.com/doc/w3_AfcA8AbpAFkCN6AdKGCdPSdGGeJt4?scode=AJEAIQdfAAoqVJ65TWAfcA8AbpAFk" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:#fff;color:#000;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;transition:all 0.25s;letter-spacing:0.5px;">
+                        <span>📄</span>
+                        <span data-i18n="ai_doc_link">Open AI Document</span>
+                        <span>→</span>
+                    </a>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:32px;">
+                    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;">
+                        <div style="font-size:28px;margin-bottom:12px;">💬</div>
+                        <h4 style="font-weight:600;margin-bottom:8px;" data-i18n="ai_feat1_title">Smart Conversation</h4>
+                        <p style="color:var(--text-secondary);font-size:13px;line-height:1.6;" data-i18n="ai_feat1_desc">Natural language interaction with AI for intelligent Q&A and task assistance.</p>
+                    </div>
+                    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;">
+                        <div style="font-size:28px;margin-bottom:12px;">📊</div>
+                        <h4 style="font-weight:600;margin-bottom:8px;" data-i18n="ai_feat2_title">Data Analysis</h4>
+                        <p style="color:var(--text-secondary);font-size:13px;line-height:1.6;" data-i18n="ai_feat2_desc">AI-powered data analysis and visualization for quick insights.</p>
+                    </div>
+                    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;">
+                        <div style="font-size:28px;margin-bottom:12px;">🎯</div>
+                        <h4 style="font-weight:600;margin-bottom:8px;" data-i18n="ai_feat3_title">Workflow Automation</h4>
+                        <p style="color:var(--text-secondary);font-size:13px;line-height:1.6;" data-i18n="ai_feat3_desc">Automate repetitive tasks with AI-driven workflow solutions.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
     
     <footer class="footer">
-        <p>♛ Ethan's Tool Kingdom &nbsp;·&nbsp; All tools run locally in your browser &nbsp;·&nbsp; Files are never stored</p>
+        <p>♛ Ethan's Tool Kingdom &nbsp;·&nbsp; <span data-i18n="footer">All tools run locally · Files are never stored</span></p>
     </footer>
+    
+    <script>
+    // ==================== i18n ====================
+    const I18N = {
+        en: {
+            subtitle: 'All-in-one PDF toolkit',
+            tab_pdf: 'PDF Tools', tab_translate: 'Translator', tab_ai: 'AI UI',
+            cat_organize:'Organize PDF', cat_optimize:'Optimize PDF', cat_convert_to:'Convert to PDF',
+            cat_convert_from:'Convert from PDF', cat_edit:'Edit PDF',
+            merge_pdf:'Merge PDF', split_pdf:'Split PDF', remove_pages:'Remove Pages',
+            extract_pages:'Extract Pages', organize_pdf:'Organize PDF', scan_to_pdf:'Scan to PDF',
+            compress_pdf:'Compress PDF', repair_pdf:'Repair PDF', ocr_pdf:'OCR PDF',
+            jpg_to_pdf:'JPG to PDF', word_to_pdf:'WORD to PDF', pptx_to_pdf:'POWERPOINT to PDF',
+            excel_to_pdf:'EXCEL to PDF', html_to_pdf:'HTML to PDF',
+            pdf_to_jpg:'PDF to JPG', pdf_to_word:'PDF to WORD', pdf_to_pptx:'PDF to POWERPOINT',
+            pdf_to_excel:'PDF to EXCEL', pdf_to_pdfa:'PDF to PDF/A',
+            rotate_pdf:'Rotate PDF', add_page_numbers:'Add Page Numbers', add_watermark:'Add Watermark',
+            crop_pdf:'Crop PDF', edit_pdf:'Edit PDF',
+            translate_title:'Text Translator', source_lang:'Source Language', target_lang:'Target Language',
+            enter_text:'Enter text to translate...', translation_here:'Translation will appear here...',
+            copy:'Copy', translate_btn:'Translate', auto_detect:'Auto Detect',
+            ai_title:'AI UI - Smart Interaction', ai_heading:'AI Interactive Interface',
+            ai_desc:'Access our AI-powered interactive documentation and explore the full capabilities of Ethan\'s intelligent tools.',
+            ai_doc_link:'Open AI Document',
+            ai_feat1_title:'Smart Conversation', ai_feat1_desc:'Natural language interaction with AI for intelligent Q&A and task assistance.',
+            ai_feat2_title:'Data Analysis', ai_feat2_desc:'AI-powered data analysis and visualization for quick insights.',
+            ai_feat3_title:'Workflow Automation', ai_feat3_desc:'Automate repetitive tasks with AI-driven workflow solutions.',
+            footer:'All tools run locally · Files are never stored',
+            translating:'Translating...', translate_done:'Translation complete!',
+            translate_error:'Translation failed. Please try again.', copied:'Copied!',
+        },
+        zh: {
+            subtitle: '一站式 PDF 工具箱',
+            tab_pdf: 'PDF 工具', tab_translate: '翻译器', tab_ai: 'AI 交互',
+            cat_organize:'整理 PDF', cat_optimize:'优化 PDF', cat_convert_to:'转换为 PDF',
+            cat_convert_from:'从 PDF 转换', cat_edit:'编辑 PDF',
+            merge_pdf:'合并 PDF', split_pdf:'拆分 PDF', remove_pages:'删除页面',
+            extract_pages:'提取页面', organize_pdf:'整理 PDF', scan_to_pdf:'扫描转 PDF',
+            compress_pdf:'压缩 PDF', repair_pdf:'修复 PDF', ocr_pdf:'OCR 识别',
+            jpg_to_pdf:'图片转 PDF', word_to_pdf:'Word 转 PDF', pptx_to_pdf:'PPT 转 PDF',
+            excel_to_pdf:'Excel 转 PDF', html_to_pdf:'HTML 转 PDF',
+            pdf_to_jpg:'PDF 转图片', pdf_to_word:'PDF 转 Word', pdf_to_pptx:'PDF 转 PPT',
+            pdf_to_excel:'PDF 转 Excel', pdf_to_pdfa:'PDF 转 PDF/A',
+            rotate_pdf:'旋转 PDF', add_page_numbers:'添加页码', add_watermark:'添加水印',
+            crop_pdf:'裁剪 PDF', edit_pdf:'编辑 PDF',
+            translate_title:'文本翻译器', source_lang:'源语言', target_lang:'目标语言',
+            enter_text:'请输入要翻译的文本...', translation_here:'翻译结果将显示在这里...',
+            copy:'复制', translate_btn:'翻译', auto_detect:'自动检测',
+            ai_title:'AI 交互界面', ai_heading:'AI 智能交互',
+            ai_desc:'访问我们的 AI 智能文档，探索 Ethan 智能工具的全部功能。',
+            ai_doc_link:'打开 AI 文档',
+            ai_feat1_title:'智能对话', ai_feat1_desc:'通过自然语言与 AI 交互，实现智能问答和任务辅助。',
+            ai_feat2_title:'数据分析', ai_feat2_desc:'AI 驱动的数据分析和可视化，快速获取洞察。',
+            ai_feat3_title:'工作流自动化', ai_feat3_desc:'利用 AI 自动化重复性任务，提升工作效率。',
+            footer:'所有工具本地运行 · 文件不会被存储',
+            translating:'正在翻译...', translate_done:'翻译完成！',
+            translate_error:'翻译失败，请重试。', copied:'已复制！',
+        }
+    };
+    
+    let currentLang = localStorage.getItem('lang') || 'en';
+    
+    function setLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('lang', lang);
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.dataset.i18n;
+            if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+            const key = el.dataset.i18nPh;
+            if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+        });
+        // Auto detect option
+        const autoOpt = document.querySelector('[data-i18n-opt="auto_detect"]');
+        if (autoOpt) autoOpt.textContent = I18N[lang].auto_detect;
+    }
+    
+    // Init language
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    });
+    setLang(currentLang);
+    
+    // ==================== Module Tabs ====================
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.module-page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('module-' + tab.dataset.module);
+            if (target) {
+                target.classList.add('active');
+                // Re-trigger animations
+                target.querySelectorAll('.category').forEach(c => {
+                    c.style.animation = 'none';
+                    c.offsetHeight;
+                    c.style.animation = '';
+                });
+            }
+        });
+    });
+    
+    // ==================== Translate ====================
+    document.getElementById('swapLangs').addEventListener('click', () => {
+        const s = document.getElementById('sourceLang');
+        const t = document.getElementById('targetLang');
+        if (s.value === 'auto') return;
+        [s.value, t.value] = [t.value, s.value];
+        const st = document.getElementById('sourceText');
+        const tt = document.getElementById('targetText');
+        [st.value, tt.value] = [tt.value, st.value];
+    });
+    
+    document.getElementById('translateBtn').addEventListener('click', async () => {
+        const text = document.getElementById('sourceText').value.trim();
+        if (!text) return;
+        const source = document.getElementById('sourceLang').value;
+        const target = document.getElementById('targetLang').value;
+        const status = document.getElementById('translateStatus');
+        const btn = document.getElementById('translateBtn');
+        
+        btn.disabled = true;
+        btn.style.background = '#333';
+        btn.style.color = '#666';
+        status.style.display = 'block';
+        status.textContent = I18N[currentLang].translating;
+        
+        try {
+            const resp = await fetch('/api/translate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ text, source, target })
+            });
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+            document.getElementById('targetText').value = data.translated;
+            status.textContent = I18N[currentLang].translate_done;
+        } catch(e) {
+            status.textContent = I18N[currentLang].translate_error + ' ' + e.message;
+        } finally {
+            btn.disabled = false;
+            btn.style.background = '#fff';
+            btn.style.color = '#000';
+            setTimeout(() => { status.style.display = 'none'; }, 3000);
+        }
+    });
+    
+    document.getElementById('copyResult').addEventListener('click', () => {
+        const text = document.getElementById('targetText').value;
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyResult');
+        btn.textContent = I18N[currentLang].copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].copy; }, 2000);
+    });
+    </script>
 </body>
 </html>

@@ -1,607 +1,283 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ethan's Tool Kingdom</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        :root {
-            --bg: #0a0a0a;
-            --bg-card: #141414;
-            --bg-card-hover: #1a1a1a;
-            --border: #2a2a2a;
-            --text: #ffffff;
-            --text-secondary: #888888;
-        }
-        
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-        
-        /* Nav */
-        .nav {
-            padding: 20px 24px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            border-bottom: 1px solid var(--border);
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .nav a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.2s;
-        }
-        
-        .nav a:hover { color: var(--text); }
-        
-        .nav .logo-link {
-            font-weight: 800;
-            font-size: 18px;
-            color: var(--text);
-            letter-spacing: -0.5px;
-        }
-        
-        .nav .sep {
-            color: var(--border);
-            font-size: 18px;
-        }
-        
-        .nav .current {
-            color: var(--text);
-            font-weight: 500;
-        }
-        
-        /* Tool Page */
-        .tool-page {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 60px 24px 100px;
-            text-align: center;
-        }
-        
-        .tool-header {
-            margin-bottom: 40px;
-        }
-        
-        .tool-header .icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-            display: block;
-        }
-        
-        .tool-header h1 {
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 10px;
-            letter-spacing: -0.5px;
-        }
-        
-        .tool-header p {
-            color: var(--text-secondary);
-            font-size: 15px;
-            line-height: 1.6;
-        }
-        
-        /* Upload Area */
-        .upload-area {
-            border: 2px dashed var(--border);
-            border-radius: 16px;
-            padding: 60px 40px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: var(--bg-card);
-            position: relative;
-            margin-bottom: 24px;
-        }
-        
-        .upload-area:hover, .upload-area.dragover {
-            border-color: #555;
-            background: var(--bg-card-hover);
-        }
-        
-        .upload-area .upload-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-            display: block;
-            opacity: 0.6;
-        }
-        
-        .upload-area .upload-text {
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }
-        
-        .upload-area .upload-hint {
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-        
-        .upload-area input[type="file"] {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            opacity: 0;
-            cursor: pointer;
-        }
-        
-        /* Extra Fields */
-        .extra-fields {
-            margin-bottom: 24px;
-            text-align: left;
-        }
-        
-        .field-group {
-            margin-bottom: 16px;
-        }
-        
-        .field-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .field-group input, .field-group select {
-            width: 100%;
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text);
-            font-size: 14px;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        
-        .field-group input:focus, .field-group select:focus {
-            border-color: #555;
-        }
-        
-        /* File List */
-        .file-list {
-            text-align: left;
-            margin-bottom: 24px;
-        }
-        
-        .file-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            margin-bottom: 8px;
-            font-size: 14px;
-            animation: fadeInUp 0.3s ease;
-        }
-        
-        .file-item .file-icon { font-size: 20px; flex-shrink: 0; }
-        .file-item .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .file-item .file-size { color: var(--text-secondary); font-size: 12px; flex-shrink: 0; }
-        .file-item .file-remove {
-            width: 28px; height: 28px; border-radius: 6px;
-            border: none; background: rgba(255,255,255,0.06);
-            color: var(--text-secondary); cursor: pointer;
-            font-size: 14px; display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
-            flex-shrink: 0;
-        }
-        .file-item .file-remove:hover { background: rgba(255,60,60,0.15); color: #ff6b6b; }
-        
-        /* Convert Button */
-        .convert-btn {
-            width: 100%;
-            padding: 16px;
-            background: #fff;
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            font-family: inherit;
-            letter-spacing: 0.5px;
-        }
-        
-        .convert-btn:hover {
-            background: #e0e0e0;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(255,255,255,0.1);
-        }
-        
-        .convert-btn:active { transform: translateY(0); }
-        
-        .convert-btn:disabled {
-            background: var(--accent-dim, #333);
-            color: #666;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        /* Progress */
-        .progress-container {
-            margin: 24px 0;
-            display: none;
-        }
-        
-        .progress-bar-bg {
-            width: 100%;
-            height: 4px;
-            background: var(--border);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-        
-        .progress-bar {
-            height: 100%;
-            background: #fff;
-            border-radius: 2px;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-        
-        .progress-text {
-            margin-top: 10px;
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-        
-        /* Result */
-        .result {
-            margin-top: 24px;
-            padding: 24px;
-            background: var(--bg-card);
-            border: 1px solid #2d4a2d;
-            border-radius: 12px;
-            display: none;
-            animation: fadeInUp 0.3s ease;
-        }
-        
-        .result.success { border-color: #2d4a2d; }
-        .result.error { border-color: #4a2d2d; }
-        
-        .result .result-icon { font-size: 32px; margin-bottom: 12px; }
-        .result .result-text { font-size: 15px; margin-bottom: 16px; }
-        
-        .download-btn {
-            display: inline-block;
-            padding: 12px 32px;
-            background: #fff;
-            color: #000;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.2s;
-            font-family: inherit;
-        }
-        
-        .download-btn:hover { background: #e0e0e0; }
-        
-        /* Animations */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        .spinner {
-            display: inline-block;
-            width: 18px; height: 18px;
-            border: 2px solid #333;
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-            vertical-align: middle;
-            margin-right: 8px;
-        }
-        
-        @media (max-width: 768px) {
-            .tool-page { padding: 40px 16px 80px; }
-            .tool-header h1 { font-size: 24px; }
-            .upload-area { padding: 40px 20px; }
-        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root { --bg:#0a0a0a; --bg-card:#141414; --bg-card-hover:#1a1a1a; --border:#2a2a2a; --text:#ffffff; --text-secondary:#888888; }
+        body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+        .lang-switch { position:fixed; top:20px; right:24px; z-index:100; display:flex; gap:6px; }
+        .lang-btn { padding:6px 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-secondary); cursor:pointer; font-size:13px; font-family:inherit; transition:all 0.2s; }
+        .lang-btn.active { background:#fff; color:#000; border-color:#fff; font-weight:600; }
+        .lang-btn:hover:not(.active) { border-color:#555; color:#fff; }
+        .nav { padding:20px 24px; display:flex; align-items:center; gap:16px; border-bottom:1px solid var(--border); max-width:1200px; margin:0 auto; }
+        .nav a { color:var(--text-secondary); text-decoration:none; font-size:14px; transition:color 0.2s; }
+        .nav a:hover { color:var(--text); }
+        .nav .logo-link { font-weight:800; font-size:18px; color:var(--text); letter-spacing:-0.5px; }
+        .nav .sep { color:var(--border); font-size:18px; }
+        .nav .current { color:var(--text); font-weight:500; }
+        .tool-page { max-width:720px; margin:0 auto; padding:60px 24px 100px; text-align:center; }
+        .tool-header { margin-bottom:40px; }
+        .tool-header .icon { font-size:48px; margin-bottom:16px; display:block; }
+        .tool-header h1 { font-size:32px; font-weight:800; margin-bottom:10px; letter-spacing:-0.5px; }
+        .tool-header p { color:var(--text-secondary); font-size:15px; line-height:1.6; }
+        .upload-area { border:2px dashed var(--border); border-radius:16px; padding:60px 40px; cursor:pointer; transition:all 0.3s; background:var(--bg-card); position:relative; margin-bottom:24px; }
+        .upload-area:hover,.upload-area.dragover { border-color:#555; background:var(--bg-card-hover); }
+        .upload-area .upload-icon { font-size:48px; margin-bottom:16px; display:block; opacity:0.6; }
+        .upload-area .upload-text { font-size:16px; font-weight:500; margin-bottom:8px; }
+        .upload-area .upload-hint { font-size:13px; color:var(--text-secondary); }
+        .upload-area input[type="file"] { position:absolute; top:0;left:0; width:100%;height:100%; opacity:0; cursor:pointer; }
+        .extra-fields { margin-bottom:24px; text-align:left; }
+        .field-group { margin-bottom:16px; }
+        .field-group label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; }
+        .field-group input,.field-group select { width:100%; padding:12px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; font-family:inherit; outline:none; transition:border-color 0.2s; }
+        .field-group input:focus,.field-group select:focus { border-color:#555; }
+        .file-list { text-align:left; margin-bottom:24px; }
+        .file-item { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; font-size:14px; animation:fadeInUp 0.3s ease; }
+        .file-item .file-icon{font-size:20px;flex-shrink:0} .file-item .file-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .file-item .file-size{color:var(--text-secondary);font-size:12px;flex-shrink:0}
+        .file-item .file-remove{width:28px;height:28px;border-radius:6px;border:none;background:rgba(255,255,255,0.06);color:var(--text-secondary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0}
+        .file-item .file-remove:hover{background:rgba(255,60,60,0.15);color:#ff6b6b}
+        .convert-btn{width:100%;padding:16px;background:#fff;color:#000;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.25s;font-family:inherit;letter-spacing:0.5px}
+        .convert-btn:hover{background:#e0e0e0;transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,255,255,0.1)}
+        .convert-btn:active{transform:translateY(0)}
+        .convert-btn:disabled{background:#333;color:#666;cursor:not-allowed;transform:none;box-shadow:none}
+        .progress-container{margin:24px 0;display:none}
+        .progress-bar-bg{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+        .progress-bar{height:100%;background:#fff;border-radius:2px;width:0%;transition:width 0.3s}
+        .progress-text{margin-top:10px;font-size:13px;color:var(--text-secondary)}
+        .result{margin-top:24px;padding:24px;background:var(--bg-card);border:1px solid #2d4a2d;border-radius:12px;display:none;animation:fadeInUp 0.3s}
+        .result.success{border-color:#2d4a2d} .result.error{border-color:#4a2d2d}
+        .result .result-icon{font-size:32px;margin-bottom:12px} .result .result-text{font-size:15px;margin-bottom:16px}
+        .download-btn{display:inline-block;padding:12px 32px;background:#fff;color:#000;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;font-family:inherit}
+        .download-btn:hover{background:#e0e0e0}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .spinner{display:inline-block;width:18px;height:18px;border:2px solid #333;border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:8px}
+        @media(max-width:768px){.tool-page{padding:40px 16px 80px}.tool-header h1{font-size:24px}.upload-area{padding:40px 20px}.lang-switch{top:12px;right:12px}}
     </style>
 </head>
 <body>
+    <div class="lang-switch">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
     <nav class="nav">
         <a href="/" class="logo-link">♛ Ethan's Tool Kingdom</a>
         <span class="sep">/</span>
         <span class="current" id="navToolName"></span>
     </nav>
-    
     <main class="tool-page">
         <div class="tool-header">
             <span class="icon" id="toolIcon"></span>
             <h1 id="toolTitle"></h1>
             <p id="toolDesc"></p>
         </div>
-        
         <div class="upload-area" id="uploadArea">
             <span class="upload-icon">☁️</span>
-            <div class="upload-text">Drop files here or click to upload</div>
-            <div class="upload-hint" id="uploadHint">Supports PDF files up to 200MB</div>
+            <div class="upload-text" id="uploadText">Drop files here or click to upload</div>
+            <div class="upload-hint" id="uploadHint"></div>
             <input type="file" id="fileInput">
         </div>
-        
         <div class="file-list" id="fileList"></div>
-        
-        <div class="extra-fields" id="extraFields" style="display: none;"></div>
-        
-        <button class="convert-btn" id="convertBtn" disabled>
-            Select a file to start
-        </button>
-        
+        <div class="extra-fields" id="extraFields" style="display:none;"></div>
+        <button class="convert-btn" id="convertBtn" disabled id="convertBtnText">Select a file to start</button>
         <div class="progress-container" id="progressContainer">
-            <div class="progress-bar-bg">
-                <div class="progress-bar" id="progressBar"></div>
-            </div>
+            <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
             <div class="progress-text" id="progressText">Processing...</div>
         </div>
-        
         <div class="result" id="result">
             <div class="result-icon" id="resultIcon"></div>
             <div class="result-text" id="resultText"></div>
             <a class="download-btn" id="downloadBtn" href="#" download>Download File</a>
         </div>
     </main>
-    
     <script>
-        const TOOL_NAME = "{{ tool_name }}";
-        
-        const TOOLS = {
-            // Organize PDF
-            'merge-pdf': { icon: '🔗', title: 'Merge PDF', desc: 'Combine multiple PDF files into one document.', accept: '.pdf', multiple: true, hint: 'Upload multiple PDF files' },
-            'split-pdf': { icon: '✂️', title: 'Split PDF', desc: 'Split a PDF into separate single-page files.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'remove-pages': { icon: '🗑', title: 'Remove Pages', desc: 'Remove specific pages from your PDF.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'pages', label: 'Pages to remove (comma separated)', placeholder: 'e.g. 1, 3, 5', type: 'text' }] },
-            'extract-pages': { icon: '📄', title: 'Extract Pages', desc: 'Extract specific pages from your PDF into a new file.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'pages', label: 'Pages to extract (comma separated)', placeholder: 'e.g. 1, 2, 5', type: 'text' }] },
-            'organize-pdf': { icon: '🔀', title: 'Organize PDF', desc: 'Reorder pages in your PDF.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'order', label: 'New page order (comma separated)', placeholder: 'e.g. 3, 1, 2, 4', type: 'text' }] },
-            'scan-to-pdf': { icon: '📷', title: 'Scan to PDF', desc: 'Convert scanned images into a PDF document.', accept: '.jpg,.jpeg,.png,.bmp,.gif,.webp', multiple: true, hint: 'Upload image files' },
-            
-            // Optimize PDF
-            'compress-pdf': { icon: '📦', title: 'Compress PDF', desc: 'Reduce PDF file size while maintaining quality.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'repair-pdf': { icon: '🔧', title: 'Repair PDF', desc: 'Fix corrupted or damaged PDF files.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'ocr-pdf': { icon: '👁', title: 'OCR PDF', desc: 'Add a searchable text layer to scanned PDFs.', accept: '.pdf', hint: 'Upload a PDF file' },
-            
-            // Convert to PDF
-            'jpg-to-pdf': { icon: '🖼', title: 'JPG to PDF', desc: 'Convert images to a PDF document.', accept: '.jpg,.jpeg,.png,.bmp,.gif,.webp', multiple: true, hint: 'Upload image files' },
-            'word-to-pdf': { icon: '📝', title: 'WORD to PDF', desc: 'Convert Word documents to PDF format.', accept: '.docx,.doc', hint: 'Upload a Word file (.docx)' },
-            'pptx-to-pdf': { icon: '📊', title: 'POWERPOINT to PDF', desc: 'Convert PowerPoint presentations to PDF.', accept: '.pptx,.ppt', hint: 'Upload a PowerPoint file (.pptx)' },
-            'excel-to-pdf': { icon: '📗', title: 'EXCEL to PDF', desc: 'Convert Excel spreadsheets to PDF format.', accept: '.xlsx,.xls', hint: 'Upload an Excel file (.xlsx)' },
-            'html-to-pdf': { icon: '🌐', title: 'HTML to PDF', desc: 'Convert HTML files to PDF format.', accept: '.html,.htm', hint: 'Upload an HTML file' },
-            
-            // Convert from PDF
-            'pdf-to-jpg': { icon: '🖼', title: 'PDF to JPG', desc: 'Convert each page of your PDF to a JPG image.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'pdf-to-word': { icon: '📝', title: 'PDF to WORD', desc: 'Convert PDF documents to editable Word format.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'pdf-to-pptx': { icon: '📊', title: 'PDF to POWERPOINT', desc: 'Convert PDF to PowerPoint presentation.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'pdf-to-excel': { icon: '📗', title: 'PDF to EXCEL', desc: 'Convert PDF tables to Excel spreadsheets.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'pdf-to-pdfa': { icon: '📋', title: 'PDF to PDF/A', desc: 'Convert PDF to archival PDF/A format.', accept: '.pdf', hint: 'Upload a PDF file' },
-            
-            // Edit PDF
-            'rotate-pdf': { icon: '🔄', title: 'Rotate PDF', desc: 'Rotate all pages of your PDF.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'rotation', label: 'Rotation angle', type: 'select', options: [
-                    { value: '90', text: '90° Clockwise' }, { value: '180', text: '180°' }, { value: '270', text: '270° (90° Counter-clockwise)' }
-                ]}] },
-            'add-page-numbers': { icon: '🔢', title: 'Add Page Numbers', desc: 'Add page numbers to every page of your PDF.', accept: '.pdf', hint: 'Upload a PDF file' },
-            'add-watermark': { icon: '💧', title: 'Add Watermark', desc: 'Add a text watermark across all pages.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'watermark', label: 'Watermark text', placeholder: 'Enter watermark text', type: 'text' }] },
-            'crop-pdf': { icon: '✂️', title: 'Crop PDF', desc: 'Crop margins from all pages.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [{ name: 'margin', label: 'Crop margin (%)', placeholder: '10', type: 'number' }] },
-            'edit-pdf': { icon: '✍️', title: 'Edit PDF', desc: 'Add text annotations to your PDF.', accept: '.pdf', hint: 'Upload a PDF file',
-                fields: [
-                    { name: 'text', label: 'Text to add', placeholder: 'Enter text', type: 'text' },
-                    { name: 'page', label: 'Page number', placeholder: '1', type: 'number' },
-                    { name: 'x', label: 'X position', placeholder: '50', type: 'number' },
-                    { name: 'y', label: 'Y position', placeholder: '50', type: 'number' }
-                ] },
-        };
-        
-        const tool = TOOLS[TOOL_NAME] || { icon: '📄', title: TOOL_NAME, desc: '', accept: '.pdf', hint: 'Upload a file' };
-        let selectedFiles = [];
-        
-        // Init page
-        document.getElementById('toolIcon').textContent = tool.icon;
-        document.getElementById('toolTitle').textContent = tool.title;
-        document.getElementById('toolDesc').textContent = tool.desc;
-        document.getElementById('navToolName').textContent = tool.title;
-        document.getElementById('uploadHint').textContent = tool.hint || 'Upload a file';
+    const TOOL_NAME = "{{ tool_name }}";
+    
+    const TOOLS_EN = {
+        'merge-pdf':{icon:'🔗',title:'Merge PDF',desc:'Combine multiple PDF files into one document.',accept:'.pdf',multiple:true,hint:'Upload multiple PDF files'},
+        'split-pdf':{icon:'✂️',title:'Split PDF',desc:'Split a PDF into separate single-page files.',accept:'.pdf',hint:'Upload a PDF file'},
+        'remove-pages':{icon:'🗑',title:'Remove Pages',desc:'Remove specific pages from your PDF.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'pages',label:'Pages to remove (comma separated)',placeholder:'e.g. 1, 3, 5',type:'text'}]},
+        'extract-pages':{icon:'📄',title:'Extract Pages',desc:'Extract specific pages from your PDF into a new file.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'pages',label:'Pages to extract (comma separated)',placeholder:'e.g. 1, 2, 5',type:'text'}]},
+        'organize-pdf':{icon:'🔀',title:'Organize PDF',desc:'Reorder pages in your PDF.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'order',label:'New page order (comma separated)',placeholder:'e.g. 3, 1, 2, 4',type:'text'}]},
+        'scan-to-pdf':{icon:'📷',title:'Scan to PDF',desc:'Convert scanned images into a PDF document.',accept:'.jpg,.jpeg,.png,.bmp,.gif,.webp',multiple:true,hint:'Upload image files'},
+        'compress-pdf':{icon:'📦',title:'Compress PDF',desc:'Reduce PDF file size while maintaining quality.',accept:'.pdf',hint:'Upload a PDF file'},
+        'repair-pdf':{icon:'🔧',title:'Repair PDF',desc:'Fix corrupted or damaged PDF files.',accept:'.pdf',hint:'Upload a PDF file'},
+        'ocr-pdf':{icon:'👁',title:'OCR PDF',desc:'Add a searchable text layer to scanned PDFs.',accept:'.pdf',hint:'Upload a PDF file'},
+        'jpg-to-pdf':{icon:'🖼',title:'JPG to PDF',desc:'Convert images to a PDF document.',accept:'.jpg,.jpeg,.png,.bmp,.gif,.webp',multiple:true,hint:'Upload image files'},
+        'word-to-pdf':{icon:'📝',title:'WORD to PDF',desc:'Convert Word documents to PDF format.',accept:'.docx,.doc',hint:'Upload a Word file (.docx)'},
+        'pptx-to-pdf':{icon:'📊',title:'POWERPOINT to PDF',desc:'Convert PowerPoint presentations to PDF.',accept:'.pptx,.ppt',hint:'Upload a PowerPoint file (.pptx)'},
+        'excel-to-pdf':{icon:'📗',title:'EXCEL to PDF',desc:'Convert Excel spreadsheets to PDF format.',accept:'.xlsx,.xls',hint:'Upload an Excel file (.xlsx)'},
+        'html-to-pdf':{icon:'🌐',title:'HTML to PDF',desc:'Convert HTML files to PDF format.',accept:'.html,.htm',hint:'Upload an HTML file'},
+        'pdf-to-jpg':{icon:'🖼',title:'PDF to JPG',desc:'Convert each page of your PDF to a JPG image.',accept:'.pdf',hint:'Upload a PDF file'},
+        'pdf-to-word':{icon:'📝',title:'PDF to WORD',desc:'Convert PDF documents to editable Word format.',accept:'.pdf',hint:'Upload a PDF file'},
+        'pdf-to-pptx':{icon:'📊',title:'PDF to POWERPOINT',desc:'Convert PDF to PowerPoint presentation.',accept:'.pdf',hint:'Upload a PDF file'},
+        'pdf-to-excel':{icon:'📗',title:'PDF to EXCEL',desc:'Convert PDF tables to Excel spreadsheets.',accept:'.pdf',hint:'Upload a PDF file'},
+        'pdf-to-pdfa':{icon:'📋',title:'PDF to PDF/A',desc:'Convert PDF to archival PDF/A format.',accept:'.pdf',hint:'Upload a PDF file'},
+        'rotate-pdf':{icon:'🔄',title:'Rotate PDF',desc:'Rotate all pages of your PDF.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'rotation',label:'Rotation angle',type:'select',options:[{value:'90',text:'90° Clockwise'},{value:'180',text:'180°'},{value:'270',text:'270° Counter-clockwise'}]}]},
+        'add-page-numbers':{icon:'🔢',title:'Add Page Numbers',desc:'Add page numbers to every page.',accept:'.pdf',hint:'Upload a PDF file'},
+        'add-watermark':{icon:'💧',title:'Add Watermark',desc:'Add a text watermark across all pages.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'watermark',label:'Watermark text',placeholder:'Enter watermark text',type:'text'}]},
+        'crop-pdf':{icon:'✂️',title:'Crop PDF',desc:'Crop margins from all pages.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'margin',label:'Crop margin (%)',placeholder:'10',type:'number'}]},
+        'edit-pdf':{icon:'✍️',title:'Edit PDF',desc:'Add text annotations to your PDF.',accept:'.pdf',hint:'Upload a PDF file',fields:[{name:'text',label:'Text to add',placeholder:'Enter text',type:'text'},{name:'page',label:'Page number',placeholder:'1',type:'number'},{name:'x',label:'X position',placeholder:'50',type:'number'},{name:'y',label:'Y position',placeholder:'50',type:'number'}]},
+    };
+    const TOOLS_ZH = {
+        'merge-pdf':{icon:'🔗',title:'合并 PDF',desc:'将多个 PDF 文件合并为一个文档。',accept:'.pdf',multiple:true,hint:'上传多个 PDF 文件'},
+        'split-pdf':{icon:'✂️',title:'拆分 PDF',desc:'将 PDF 拆分为单独的单页文件。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'remove-pages':{icon:'🗑',title:'删除页面',desc:'从 PDF 中删除指定页面。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'pages',label:'要删除的页码（逗号分隔）',placeholder:'例如 1, 3, 5',type:'text'}]},
+        'extract-pages':{icon:'📄',title:'提取页面',desc:'从 PDF 中提取指定页面。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'pages',label:'要提取的页码（逗号分隔）',placeholder:'例如 1, 2, 5',type:'text'}]},
+        'organize-pdf':{icon:'🔀',title:'整理 PDF',desc:'重新排列 PDF 页面顺序。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'order',label:'新的页面顺序（逗号分隔）',placeholder:'例如 3, 1, 2, 4',type:'text'}]},
+        'scan-to-pdf':{icon:'📷',title:'扫描转 PDF',desc:'将扫描图片转换为 PDF 文档。',accept:'.jpg,.jpeg,.png,.bmp,.gif,.webp',multiple:true,hint:'上传图片文件'},
+        'compress-pdf':{icon:'📦',title:'压缩 PDF',desc:'在保持质量的同时减小 PDF 文件大小。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'repair-pdf':{icon:'🔧',title:'修复 PDF',desc:'修复损坏的 PDF 文件。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'ocr-pdf':{icon:'👁',title:'OCR 识别',desc:'为扫描 PDF 添加可搜索的文本层。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'jpg-to-pdf':{icon:'🖼',title:'图片转 PDF',desc:'将图片转换为 PDF 文档。',accept:'.jpg,.jpeg,.png,.bmp,.gif,.webp',multiple:true,hint:'上传图片文件'},
+        'word-to-pdf':{icon:'📝',title:'Word 转 PDF',desc:'将 Word 文档转换为 PDF 格式。',accept:'.docx,.doc',hint:'上传 Word 文件 (.docx)'},
+        'pptx-to-pdf':{icon:'📊',title:'PPT 转 PDF',desc:'将 PowerPoint 演示文稿转换为 PDF。',accept:'.pptx,.ppt',hint:'上传 PPT 文件 (.pptx)'},
+        'excel-to-pdf':{icon:'📗',title:'Excel 转 PDF',desc:'将 Excel 电子表格转换为 PDF。',accept:'.xlsx,.xls',hint:'上传 Excel 文件 (.xlsx)'},
+        'html-to-pdf':{icon:'🌐',title:'HTML 转 PDF',desc:'将 HTML 文件转换为 PDF 格式。',accept:'.html,.htm',hint:'上传 HTML 文件'},
+        'pdf-to-jpg':{icon:'🖼',title:'PDF 转图片',desc:'将 PDF 每页转换为 JPG 图片。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'pdf-to-word':{icon:'📝',title:'PDF 转 Word',desc:'将 PDF 转换为可编辑的 Word 格式。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'pdf-to-pptx':{icon:'📊',title:'PDF 转 PPT',desc:'将 PDF 转换为 PowerPoint 演示文稿。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'pdf-to-excel':{icon:'📗',title:'PDF 转 Excel',desc:'将 PDF 表格转换为 Excel 电子表格。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'pdf-to-pdfa':{icon:'📋',title:'PDF 转 PDF/A',desc:'将 PDF 转换为存档 PDF/A 格式。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'rotate-pdf':{icon:'🔄',title:'旋转 PDF',desc:'旋转 PDF 所有页面。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'rotation',label:'旋转角度',type:'select',options:[{value:'90',text:'顺时针 90°'},{value:'180',text:'180°'},{value:'270',text:'逆时针 90°'}]}]},
+        'add-page-numbers':{icon:'🔢',title:'添加页码',desc:'为 PDF 每页添加页码。',accept:'.pdf',hint:'上传一个 PDF 文件'},
+        'add-watermark':{icon:'💧',title:'添加水印',desc:'在所有页面添加文字水印。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'watermark',label:'水印文字',placeholder:'输入水印文字',type:'text'}]},
+        'crop-pdf':{icon:'✂️',title:'裁剪 PDF',desc:'裁剪所有页面的边距。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'margin',label:'裁剪边距 (%)',placeholder:'10',type:'number'}]},
+        'edit-pdf':{icon:'✍️',title:'编辑 PDF',desc:'向 PDF 添加文字注释。',accept:'.pdf',hint:'上传一个 PDF 文件',fields:[{name:'text',label:'添加的文字',placeholder:'输入文字',type:'text'},{name:'page',label:'页码',placeholder:'1',type:'number'},{name:'x',label:'X 坐标',placeholder:'50',type:'number'},{name:'y',label:'Y 坐标',placeholder:'50',type:'number'}]},
+    };
+    
+    const UI_EN = { upload:'Drop files here or click to upload', select:'Select a file to start', convert:'Convert Now', convertN:'Convert {n} files', processing:'Processing...', complete:'Complete!', success:'Conversion successful!', error:'Error: ', again:'Convert Again', download:'Download File' };
+    const UI_ZH = { upload:'拖拽文件到此处或点击上传', select:'请选择文件', convert:'立即转换', convertN:'转换 {n} 个文件', processing:'处理中...', complete:'完成！', success:'转换成功！', error:'错误：', again:'再次转换', download:'下载文件' };
+    
+    let currentLang = localStorage.getItem('lang') || 'en';
+    let selectedFiles = [];
+    let tool;
+    
+    function getTool() { return currentLang === 'zh' ? (TOOLS_ZH[TOOL_NAME] || TOOLS_EN[TOOL_NAME]) : (TOOLS_EN[TOOL_NAME] || {}); }
+    function getUI() { return currentLang === 'zh' ? UI_ZH : UI_EN; }
+    
+    function initTool() {
+        tool = getTool();
+        const ui = getUI();
+        document.getElementById('toolIcon').textContent = tool.icon || '📄';
+        document.getElementById('toolTitle').textContent = tool.title || TOOL_NAME;
+        document.getElementById('toolDesc').textContent = tool.desc || '';
+        document.getElementById('navToolName').textContent = tool.title || TOOL_NAME;
+        document.getElementById('uploadHint').textContent = tool.hint || '';
+        document.getElementById('uploadText').textContent = ui.upload;
         document.title = `${tool.title} - Ethan's Tool Kingdom`;
+        document.getElementById('downloadBtn').textContent = ui.download;
         
         const fileInput = document.getElementById('fileInput');
         fileInput.accept = tool.accept || '';
         if (tool.multiple) fileInput.multiple = true;
         
         // Extra fields
+        const container = document.getElementById('extraFields');
+        container.innerHTML = '';
+        container.style.display = 'none';
         if (tool.fields) {
-            const container = document.getElementById('extraFields');
             container.style.display = 'block';
             tool.fields.forEach(f => {
                 const group = document.createElement('div');
                 group.className = 'field-group';
                 let input;
                 if (f.type === 'select') {
-                    input = `<select name="${f.name}" id="field_${f.name}">
-                        ${f.options.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}
-                    </select>`;
+                    input = `<select name="${f.name}" id="field_${f.name}">${f.options.map(o=>`<option value="${o.value}">${o.text}</option>`).join('')}</select>`;
                 } else {
-                    input = `<input type="${f.type || 'text'}" name="${f.name}" id="field_${f.name}" 
-                        placeholder="${f.placeholder || ''}" />`;
+                    input = `<input type="${f.type||'text'}" name="${f.name}" id="field_${f.name}" placeholder="${f.placeholder||''}"/>`;
                 }
                 group.innerHTML = `<label>${f.label}</label>${input}`;
                 container.appendChild(group);
             });
         }
-        
-        // Drag & Drop
-        const uploadArea = document.getElementById('uploadArea');
-        uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
-        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
-        uploadArea.addEventListener('drop', e => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            handleFiles(e.dataTransfer.files);
+        updateButton();
+    }
+    
+    function setLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('lang', lang);
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+        initTool();
+    }
+    
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLang(btn.dataset.lang)));
+    
+    // Drag & Drop
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', e => { e.preventDefault(); uploadArea.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    document.getElementById('fileInput').addEventListener('change', function() { handleFiles(this.files); });
+    
+    function handleFiles(files) {
+        tool = getTool();
+        if (!tool.multiple) { selectedFiles = [files[0]]; } else { for (const f of files) selectedFiles.push(f); }
+        renderFileList(); updateButton();
+    }
+    
+    function renderFileList() {
+        const container = document.getElementById('fileList');
+        container.innerHTML = '';
+        selectedFiles.forEach((f, i) => {
+            const item = document.createElement('div'); item.className = 'file-item';
+            const size = f.size > 1024*1024 ? (f.size/1024/1024).toFixed(1)+' MB' : (f.size/1024).toFixed(0)+' KB';
+            item.innerHTML = `<span class="file-icon">📄</span><span class="file-name">${f.name}</span><span class="file-size">${size}</span><button class="file-remove" data-index="${i}">✕</button>`;
+            container.appendChild(item);
         });
-        
-        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
-        
-        function handleFiles(files) {
-            if (!tool.multiple) {
-                selectedFiles = [files[0]];
-            } else {
-                for (const f of files) selectedFiles.push(f);
-            }
-            renderFileList();
-            updateButton();
-        }
-        
-        function renderFileList() {
-            const container = document.getElementById('fileList');
-            container.innerHTML = '';
-            selectedFiles.forEach((f, i) => {
-                const item = document.createElement('div');
-                item.className = 'file-item';
-                const size = f.size > 1024 * 1024 
-                    ? (f.size / 1024 / 1024).toFixed(1) + ' MB' 
-                    : (f.size / 1024).toFixed(0) + ' KB';
-                item.innerHTML = `
-                    <span class="file-icon">📄</span>
-                    <span class="file-name">${f.name}</span>
-                    <span class="file-size">${size}</span>
-                    <button class="file-remove" data-index="${i}">✕</button>
-                `;
-                container.appendChild(item);
-            });
-            container.querySelectorAll('.file-remove').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    selectedFiles.splice(parseInt(btn.dataset.index), 1);
-                    renderFileList();
-                    updateButton();
-                });
-            });
-        }
-        
-        function updateButton() {
-            const btn = document.getElementById('convertBtn');
-            if (selectedFiles.length > 0) {
-                btn.disabled = false;
-                btn.textContent = tool.multiple && selectedFiles.length > 1
-                    ? `Convert ${selectedFiles.length} files`
-                    : 'Convert Now';
-            } else {
-                btn.disabled = true;
-                btn.textContent = 'Select a file to start';
-            }
-        }
-        
-        // Convert
-        document.getElementById('convertBtn').addEventListener('click', async () => {
-            if (selectedFiles.length === 0) return;
-            
-            const btn = document.getElementById('convertBtn');
-            const progress = document.getElementById('progressContainer');
-            const result = document.getElementById('result');
-            
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>Processing...';
-            progress.style.display = 'block';
-            result.style.display = 'none';
-            
-            // Simulate progress
-            let pct = 0;
-            const progressBar = document.getElementById('progressBar');
-            const progressText = document.getElementById('progressText');
-            const interval = setInterval(() => {
-                pct = Math.min(pct + Math.random() * 15, 90);
-                progressBar.style.width = pct + '%';
-                progressText.textContent = `Processing... ${Math.round(pct)}%`;
-            }, 500);
-            
-            const formData = new FormData();
-            formData.append('tool', TOOL_NAME);
-            selectedFiles.forEach(f => formData.append('files', f));
-            
-            // Append extra fields
-            if (tool.fields) {
-                tool.fields.forEach(f => {
-                    const el = document.getElementById('field_' + f.name);
-                    if (el && el.value) formData.append(f.name, el.value);
-                });
-            }
-            
-            try {
-                const response = await fetch('/api/convert', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                clearInterval(interval);
-                progressBar.style.width = '100%';
-                progressText.textContent = 'Complete!';
-                
-                if (response.ok) {
-                    const blob = await response.blob();
-                    const url = URL.createObjectURL(blob);
-                    const disposition = response.headers.get('Content-Disposition');
-                    let filename = 'download';
-                    if (disposition) {
-                        const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                        if (match) filename = decodeURIComponent(match[1].replace(/['"]/g, ''));
-                    }
-                    
-                    result.className = 'result success';
-                    result.style.display = 'block';
-                    document.getElementById('resultIcon').textContent = '✅';
-                    document.getElementById('resultText').textContent = 'Conversion successful!';
-                    const downloadBtn = document.getElementById('downloadBtn');
-                    downloadBtn.href = url;
-                    downloadBtn.download = filename;
-                    downloadBtn.style.display = 'inline-block';
-                } else {
-                    const data = await response.json();
-                    throw new Error(data.error || 'Conversion failed');
-                }
-            } catch (err) {
-                clearInterval(interval);
-                result.className = 'result error';
-                result.style.display = 'block';
-                document.getElementById('resultIcon').textContent = '❌';
-                document.getElementById('resultText').textContent = 'Error: ' + err.message;
-                document.getElementById('downloadBtn').style.display = 'none';
-            } finally {
-                setTimeout(() => {
-                    progress.style.display = 'none';
-                    progressBar.style.width = '0%';
-                }, 1000);
-                btn.disabled = false;
-                btn.textContent = 'Convert Again';
-            }
+        container.querySelectorAll('.file-remove').forEach(btn => {
+            btn.addEventListener('click', () => { selectedFiles.splice(parseInt(btn.dataset.index),1); renderFileList(); updateButton(); });
         });
+    }
+    
+    function updateButton() {
+        const btn = document.getElementById('convertBtn'); const ui = getUI(); tool = getTool();
+        if (selectedFiles.length > 0) {
+            btn.disabled = false;
+            btn.textContent = (tool.multiple && selectedFiles.length > 1) ? ui.convertN.replace('{n}', selectedFiles.length) : ui.convert;
+        } else { btn.disabled = true; btn.textContent = ui.select; }
+    }
+    
+    document.getElementById('convertBtn').addEventListener('click', async () => {
+        if (selectedFiles.length === 0) return;
+        const btn = document.getElementById('convertBtn'); const ui = getUI();
+        const progress = document.getElementById('progressContainer'); const result = document.getElementById('result');
+        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + ui.processing;
+        progress.style.display = 'block'; result.style.display = 'none';
+        let pct = 0; const progressBar = document.getElementById('progressBar'); const progressText = document.getElementById('progressText');
+        const interval = setInterval(() => { pct = Math.min(pct + Math.random()*15, 90); progressBar.style.width = pct+'%'; progressText.textContent = ui.processing + ' ' + Math.round(pct) + '%'; }, 500);
+        const formData = new FormData(); formData.append('tool', TOOL_NAME);
+        selectedFiles.forEach(f => formData.append('files', f));
+        tool = getTool();
+        if (tool.fields) { tool.fields.forEach(f => { const el = document.getElementById('field_'+f.name); if (el && el.value) formData.append(f.name, el.value); }); }
+        try {
+            const response = await fetch('/api/convert', { method:'POST', body:formData });
+            clearInterval(interval); progressBar.style.width = '100%'; progressText.textContent = ui.complete;
+            if (response.ok) {
+                const blob = await response.blob(); const url = URL.createObjectURL(blob);
+                const disposition = response.headers.get('Content-Disposition'); let filename = 'download';
+                if (disposition) { const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/); if (match) filename = decodeURIComponent(match[1].replace(/['"]/g,'')); }
+                result.className = 'result success'; result.style.display = 'block';
+                document.getElementById('resultIcon').textContent = '✅'; document.getElementById('resultText').textContent = ui.success;
+                const dlBtn = document.getElementById('downloadBtn'); dlBtn.href = url; dlBtn.download = filename; dlBtn.style.display = 'inline-block';
+            } else { const data = await response.json(); throw new Error(data.error || 'Failed'); }
+        } catch(err) {
+            clearInterval(interval); result.className='result error'; result.style.display='block';
+            document.getElementById('resultIcon').textContent='❌'; document.getElementById('resultText').textContent=ui.error+err.message;
+            document.getElementById('downloadBtn').style.display='none';
+        } finally {
+            setTimeout(()=>{progress.style.display='none';progressBar.style.width='0%'},1000);
+            btn.disabled=false; btn.textContent=ui.again;
+        }
+    });
+    
+    // Init
+    setLang(currentLang);
     </script>
 </body>
 </html>
