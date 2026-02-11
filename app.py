@@ -736,6 +736,253 @@ def translate_text():
         return jsonify({'error': str(e)}), 500
 
 
+def _google_translate(text, source, target):
+    """内部翻译函数，使用 Google Translate 免费 API"""
+    import urllib.request
+    import urllib.parse
+    import json as json_mod
+    import time
+
+    if not text or not text.strip():
+        return text
+
+    # 分段翻译（Google 单次最大约 5000 字符）
+    max_len = 4500
+    if len(text) <= max_len:
+        segments = [text]
+    else:
+        segments = []
+        remaining = text
+        while remaining:
+            if len(remaining) <= max_len:
+                segments.append(remaining)
+                break
+            # 在换行符处分割
+            cut = remaining[:max_len].rfind('\n')
+            if cut < max_len // 2:
+                cut = max_len
+            segments.append(remaining[:cut])
+            remaining = remaining[cut:].lstrip('\n')
+
+    results = []
+    for seg in segments:
+        encoded = urllib.parse.quote(seg)
+        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source}&tl={target}&dt=t&q={encoded}"
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json_mod.loads(resp.read().decode('utf-8'))
+        translated = ''.join([item[0] for item in data[0] if item[0]])
+        results.append(translated)
+        if len(segments) > 1:
+            time.sleep(0.3)  # 避免频率限制
+
+    return '\n'.join(results)
+
+
+def _translate_desk_workflow(workflow, source, target):
+    """翻译 Desk 工作流的所有文本字段"""
+    import copy
+    wf = copy.deepcopy(workflow)
+
+    def t(text):
+        return _google_translate(text, source, target)
+
+    # 翻译顶层 name
+    if wf.get('name'):
+        wf['name'] = t(wf['name'])
+
+    # startNode
+    for node in wf.get('startNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        if nd.get('desc'):
+            nd['desc'] = t(nd['desc'])
+        if nd.get('intentions'):
+            nd['intentions'] = [t(i) for i in nd['intentions']]
+        for edge in node.get('outEdges', []):
+            if edge.get('name'):
+                edge['name'] = t(edge['name'])
+
+    # branchNode
+    for node in wf.get('branchNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        if nd.get('tip'):
+            nd['tip'] = t(nd['tip'])
+        for br in nd.get('branches', []):
+            if br.get('content'):
+                br['content'] = t(br['content'])
+        for edge in node.get('outEdges', []):
+            if edge.get('name'):
+                edge['name'] = t(edge['name'])
+
+    # replyMessageNode
+    for node in wf.get('replyMessageNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        if nd.get('content'):
+            nd['content'] = t(nd['content'])
+
+    # transToHumanNode
+    for node in wf.get('transToHumanNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+
+    # formSaveNode
+    for node in wf.get('formSaveNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        if nd.get('tip'):
+            nd['tip'] = t(nd['tip'])
+        for iv in nd.get('inputVariables', []):
+            if iv.get('name'):
+                iv['name'] = t(iv['name'])
+            if iv.get('placeholder'):
+                iv['placeholder'] = t(iv['placeholder'])
+
+    # messageNode (英文版 Desk 格式)
+    for node in wf.get('messageNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        for reply in nd.get('replies', []):
+            if reply.get('content'):
+                reply['content'] = t(reply['content'])
+
+    # endNode
+    for node in wf.get('endNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+
+    return wf
+
+
+def _translate_voice_workflow(workflow, source, target):
+    """翻译 Voice IVR 工作流的所有文本字段"""
+    import copy
+    wf = copy.deepcopy(workflow)
+
+    def t(text):
+        return _google_translate(text, source, target)
+
+    ivr = wf.get('ivrData', wf)  # 有些可能没有 ivrData 包裹
+
+    # startNode
+    for node in ivr.get('startNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+
+    # chatNode
+    for node in ivr.get('chatNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('welcomeText'):
+            nd['welcomeText'] = t(nd['welcomeText'])
+        if nd.get('content'):
+            nd['content'] = t(nd['content'])
+        for br in nd.get('branches', []):
+            if br.get('content'):
+                br['content'] = t(br['content'])
+        for ent in nd.get('entities', []):
+            if ent.get('description'):
+                ent['description'] = t(ent['description'])
+            if ent.get('name') and not ent['name'].startswith('$'):
+                ent['name'] = t(ent['name'])
+
+    # messageNode (Voice 也可能有)
+    for node in ivr.get('messageNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+        for reply in nd.get('replies', []):
+            if reply.get('content'):
+                reply['content'] = t(reply['content'])
+
+    # endNode
+    for node in ivr.get('endNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+
+    # transferNode
+    for node in ivr.get('transferNode', []):
+        if node.get('name'):
+            node['name'] = t(node['name'])
+        nd = node.get('nodeData', {})
+        if nd.get('nodeName'):
+            nd['nodeName'] = t(nd['nodeName'])
+
+    return wf
+
+
+@app.route('/api/translate-workflow', methods=['POST'])
+def translate_workflow():
+    """翻译工作流 JSON 文件"""
+    import json as json_mod
+
+    f = request.files.get('file')
+    mode = request.form.get('mode', 'desk')  # desk or voice
+    source = request.form.get('source', 'auto')
+    target = request.form.get('target', 'en')
+
+    if not f or not f.filename:
+        return jsonify({'error': 'No file provided'}), 400
+
+    try:
+        content = f.read().decode('utf-8')
+        workflow = json_mod.loads(content)
+
+        if mode == 'voice':
+            translated = _translate_voice_workflow(workflow, source, target)
+        else:
+            translated = _translate_desk_workflow(workflow, source, target)
+
+        # 保存翻译后的 JSON 文件
+        output_path = get_temp_path('.json')
+        with open(output_path, 'w', encoding='utf-8') as out:
+            json_mod.dump(translated, out, ensure_ascii=False, indent=2)
+
+        base_name = f.filename.rsplit('.', 1)[0] if '.' in f.filename else f.filename
+        download_name = f"{base_name}_{target}.json"
+
+        return send_file(output_path, as_attachment=True,
+                         download_name=download_name,
+                         mimetype='application/json')
+
+    except json_mod.JSONDecodeError:
+        return jsonify({'error': 'Invalid JSON file'}), 400
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/info', methods=['POST'])
 def pdf_info():
     """获取 PDF 信息"""

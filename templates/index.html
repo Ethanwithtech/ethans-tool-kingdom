@@ -57,6 +57,10 @@
         .module-page.active { display:block; }
         
         @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        
+        .wf-mode-btn:hover { border-color:#555 !important; background:var(--bg-card-hover) !important; }
+        .wf-mode-btn.active { border-color:#fff !important; background:rgba(255,255,255,0.06) !important; }
+        
         @media (max-width:768px) {
             .logo{font-size:28px} .subtitle{font-size:12px;letter-spacing:2px}
             .tools-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
@@ -84,6 +88,7 @@
         <button class="nav-tab active" data-module="pdf" data-i18n="tab_pdf">PDF Tools</button>
         <button class="nav-tab" data-module="translate" data-i18n="tab_translate">Translator</button>
         <button class="nav-tab" data-module="ai" data-i18n="tab_ai">AI UI</button>
+        <button class="nav-tab" data-module="workflow" data-i18n="tab_workflow">Workflow Translator</button>
     </nav>
     
     <main class="container">
@@ -264,6 +269,118 @@
                 </div>
             </section>
         </div>
+        
+        <!-- ==================== WORKFLOW TRANSLATOR MODULE ==================== -->
+        <div class="module-page" id="module-workflow">
+            <section class="category" style="animation-delay:0.1s">
+                <div class="category-header">
+                    <div class="category-icon">🔄</div>
+                    <h2 class="category-title" data-i18n="wf_title">Workflow Translator</h2>
+                </div>
+                
+                <!-- Mode Selection -->
+                <div style="display:flex;gap:12px;margin-bottom:24px;">
+                    <button class="wf-mode-btn active" data-mode="desk" style="flex:1;padding:20px;background:var(--bg-card);border:2px solid #fff;border-radius:12px;color:var(--text);cursor:pointer;font-family:inherit;transition:all 0.25s;text-align:center;">
+                        <div style="font-size:32px;margin-bottom:8px;">💬</div>
+                        <div style="font-size:16px;font-weight:700;margin-bottom:4px;" data-i18n="wf_desk_title">Desk Workflow</div>
+                        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;" data-i18n="wf_desk_desc">For text-based customer service workflows with branch nodes, reply messages, and form collection.</div>
+                    </button>
+                    <button class="wf-mode-btn" data-mode="voice" style="flex:1;padding:20px;background:var(--bg-card);border:2px solid var(--border);border-radius:12px;color:var(--text);cursor:pointer;font-family:inherit;transition:all 0.25s;text-align:center;">
+                        <div style="font-size:32px;margin-bottom:8px;">🎙️</div>
+                        <div style="font-size:16px;font-weight:700;margin-bottom:4px;" data-i18n="wf_voice_title">Voice IVR</div>
+                        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;" data-i18n="wf_voice_desc">For voice-based IVR workflows with chat nodes, intent recognition, and call routing.</div>
+                    </button>
+                </div>
+                
+                <!-- Language Selection -->
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:200px;">
+                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;" data-i18n="wf_source_lang">Source Language</label>
+                        <select id="wfSourceLang" style="width:100%;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+                            <option value="auto" data-i18n-opt="wf_auto">Auto Detect</option>
+                            <option value="en">English</option>
+                            <option value="zh-CN">简体中文</option>
+                            <option value="zh-TW">繁體中文</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="ja">日本語</option>
+                            <option value="tl">Filipino</option>
+                            <option value="th">ภาษาไทย</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="ru">Русский</option>
+                            <option value="ko">한국어</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="pt">Português</option>
+                            <option value="ar">العربية</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="it">Italiano</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                        <div style="width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text-secondary);">→</div>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <label style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;" data-i18n="wf_target_lang">Target Language</label>
+                        <select id="wfTargetLang" style="width:100%;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+                            <option value="en">English</option>
+                            <option value="zh-CN">简体中文</option>
+                            <option value="zh-TW">繁體中文</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="ja">日本語</option>
+                            <option value="tl">Filipino</option>
+                            <option value="th">ภาษาไทย</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="ru">Русский</option>
+                            <option value="ko">한국어</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="pt">Português</option>
+                            <option value="ar">العربية</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="it">Italiano</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- File Upload Area -->
+                <div id="wfDropZone" style="border:2px dashed var(--border);border-radius:12px;padding:48px 24px;text-align:center;cursor:pointer;transition:all 0.25s;margin-bottom:20px;background:var(--bg-card);">
+                    <div style="font-size:48px;margin-bottom:16px;">📁</div>
+                    <p style="font-size:16px;font-weight:600;margin-bottom:8px;" data-i18n="wf_upload_title">Drop your workflow JSON file here</p>
+                    <p style="font-size:13px;color:var(--text-secondary);" data-i18n="wf_upload_desc">or click to browse · Supports .json files</p>
+                    <input type="file" id="wfFileInput" accept=".json" style="display:none;">
+                </div>
+                
+                <!-- Selected File Info -->
+                <div id="wfFileInfo" style="display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span style="font-size:24px;">📄</span>
+                        <div style="flex:1;">
+                            <div id="wfFileName" style="font-size:14px;font-weight:600;"></div>
+                            <div id="wfFileSize" style="font-size:12px;color:var(--text-secondary);margin-top:2px;"></div>
+                        </div>
+                        <button id="wfRemoveFile" style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;font-size:12px;">✕</button>
+                    </div>
+                </div>
+                
+                <!-- Translate Button -->
+                <button id="wfTranslateBtn" style="width:100%;padding:16px;background:#fff;color:#000;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.25s;font-family:inherit;letter-spacing:0.5px;" data-i18n="wf_translate_btn">Translate Workflow</button>
+                
+                <!-- Status -->
+                <div id="wfStatus" style="margin-top:12px;font-size:13px;color:var(--text-secondary);text-align:center;display:none;"></div>
+                
+                <!-- Progress Bar -->
+                <div id="wfProgress" style="display:none;margin-top:16px;">
+                    <div style="background:var(--border);border-radius:6px;height:8px;overflow:hidden;">
+                        <div id="wfProgressBar" style="height:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A);border-radius:6px;width:0%;transition:width 0.3s ease;"></div>
+                    </div>
+                    <p id="wfProgressText" style="font-size:12px;color:var(--text-secondary);text-align:center;margin-top:8px;"></p>
+                </div>
+            </section>
+        </div>
     </main>
     
     <footer class="footer">
@@ -275,7 +392,7 @@
     const I18N = {
         en: {
             subtitle: 'All-in-one PDF toolkit',
-            tab_pdf: 'PDF Tools', tab_translate: 'Translator', tab_ai: 'AI UI',
+            tab_pdf: 'PDF Tools', tab_translate: 'Translator', tab_ai: 'AI UI', tab_workflow: 'Workflow Translator',
             cat_organize:'Organize PDF', cat_optimize:'Optimize PDF', cat_convert_to:'Convert to PDF',
             cat_convert_from:'Convert from PDF', cat_edit:'Edit PDF',
             merge_pdf:'Merge PDF', split_pdf:'Split PDF', remove_pages:'Remove Pages',
@@ -299,10 +416,19 @@
             footer:'All tools run locally · Files are never stored',
             translating:'Translating...', translate_done:'Translation complete!',
             translate_error:'Translation failed. Please try again.', copied:'Copied!',
+            // Workflow Translator
+            wf_title:'Workflow Translator', wf_source_lang:'Source Language', wf_target_lang:'Target Language',
+            wf_desk_title:'Desk Workflow', wf_desk_desc:'For text-based customer service workflows with branch nodes, reply messages, and form collection.',
+            wf_voice_title:'Voice IVR', wf_voice_desc:'For voice-based IVR workflows with chat nodes, intent recognition, and call routing.',
+            wf_upload_title:'Drop your workflow JSON file here', wf_upload_desc:'or click to browse · Supports .json files',
+            wf_translate_btn:'Translate Workflow', wf_auto:'Auto Detect',
+            wf_translating:'Translating workflow... This may take a moment for large files.',
+            wf_done:'Translation complete! File downloaded.', wf_error:'Translation failed: ',
+            wf_no_file:'Please select a JSON file first.',
         },
         zh: {
             subtitle: '一站式 PDF 工具箱',
-            tab_pdf: 'PDF 工具', tab_translate: '翻译器', tab_ai: 'AI 交互',
+            tab_pdf: 'PDF 工具', tab_translate: '翻译器', tab_ai: 'AI 交互', tab_workflow: '工作流翻译',
             cat_organize:'整理 PDF', cat_optimize:'优化 PDF', cat_convert_to:'转换为 PDF',
             cat_convert_from:'从 PDF 转换', cat_edit:'编辑 PDF',
             merge_pdf:'合并 PDF', split_pdf:'拆分 PDF', remove_pages:'删除页面',
@@ -326,6 +452,15 @@
             footer:'所有工具本地运行 · 文件不会被存储',
             translating:'正在翻译...', translate_done:'翻译完成！',
             translate_error:'翻译失败，请重试。', copied:'已复制！',
+            // 工作流翻译
+            wf_title:'工作流翻译', wf_source_lang:'源语言', wf_target_lang:'目标语言',
+            wf_desk_title:'Desk 工作流', wf_desk_desc:'用于文本客服工作流，包含分支节点、回复消息和表单收集。',
+            wf_voice_title:'Voice IVR', wf_voice_desc:'用于语音 IVR 工作流，包含对话节点、意图识别和通话路由。',
+            wf_upload_title:'将工作流 JSON 文件拖拽到此处', wf_upload_desc:'或点击浏览 · 支持 .json 文件',
+            wf_translate_btn:'翻译工作流', wf_auto:'自动检测',
+            wf_translating:'正在翻译工作流... 大文件可能需要一些时间。',
+            wf_done:'翻译完成！文件已下载。', wf_error:'翻译失败：',
+            wf_no_file:'请先选择一个 JSON 文件。',
         }
     };
     
@@ -346,6 +481,8 @@
         // Auto detect option
         const autoOpt = document.querySelector('[data-i18n-opt="auto_detect"]');
         if (autoOpt) autoOpt.textContent = I18N[lang].auto_detect;
+        const wfAutoOpt = document.querySelector('[data-i18n-opt="wf_auto"]');
+        if (wfAutoOpt) wfAutoOpt.textContent = I18N[lang].wf_auto;
     }
     
     // Init language
@@ -424,6 +561,158 @@
         const btn = document.getElementById('copyResult');
         btn.textContent = I18N[currentLang].copied;
         setTimeout(() => { btn.textContent = I18N[currentLang].copy; }, 2000);
+    });
+    
+    // ==================== Workflow Translator ====================
+    let wfMode = 'desk';
+    let wfFile = null;
+    
+    // Mode selection
+    document.querySelectorAll('.wf-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.wf-mode-btn').forEach(b => {
+                b.classList.remove('active');
+                b.style.borderColor = 'var(--border)';
+            });
+            btn.classList.add('active');
+            btn.style.borderColor = '#fff';
+            wfMode = btn.dataset.mode;
+        });
+    });
+    
+    // File upload - click
+    const wfDropZone = document.getElementById('wfDropZone');
+    const wfFileInput = document.getElementById('wfFileInput');
+    wfDropZone.addEventListener('click', () => wfFileInput.click());
+    
+    // File upload - drag & drop
+    wfDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        wfDropZone.style.borderColor = '#fff';
+        wfDropZone.style.background = 'rgba(255,255,255,0.05)';
+    });
+    wfDropZone.addEventListener('dragleave', () => {
+        wfDropZone.style.borderColor = 'var(--border)';
+        wfDropZone.style.background = 'var(--bg-card)';
+    });
+    wfDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        wfDropZone.style.borderColor = 'var(--border)';
+        wfDropZone.style.background = 'var(--bg-card)';
+        if (e.dataTransfer.files.length > 0) {
+            handleWfFile(e.dataTransfer.files[0]);
+        }
+    });
+    
+    wfFileInput.addEventListener('change', () => {
+        if (wfFileInput.files.length > 0) {
+            handleWfFile(wfFileInput.files[0]);
+        }
+    });
+    
+    function handleWfFile(file) {
+        if (!file.name.endsWith('.json')) {
+            alert('Please select a .json file');
+            return;
+        }
+        wfFile = file;
+        document.getElementById('wfFileName').textContent = file.name;
+        document.getElementById('wfFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+        document.getElementById('wfFileInfo').style.display = 'block';
+        wfDropZone.style.display = 'none';
+    }
+    
+    document.getElementById('wfRemoveFile').addEventListener('click', () => {
+        wfFile = null;
+        wfFileInput.value = '';
+        document.getElementById('wfFileInfo').style.display = 'none';
+        wfDropZone.style.display = 'block';
+    });
+    
+    // Translate workflow
+    document.getElementById('wfTranslateBtn').addEventListener('click', async () => {
+        if (!wfFile) {
+            const status = document.getElementById('wfStatus');
+            status.style.display = 'block';
+            status.textContent = I18N[currentLang].wf_no_file;
+            setTimeout(() => { status.style.display = 'none'; }, 3000);
+            return;
+        }
+        
+        const source = document.getElementById('wfSourceLang').value;
+        const target = document.getElementById('wfTargetLang').value;
+        const btn = document.getElementById('wfTranslateBtn');
+        const status = document.getElementById('wfStatus');
+        const progress = document.getElementById('wfProgress');
+        const progressBar = document.getElementById('wfProgressBar');
+        const progressText = document.getElementById('wfProgressText');
+        
+        btn.disabled = true;
+        btn.style.background = '#333';
+        btn.style.color = '#666';
+        status.style.display = 'block';
+        status.textContent = I18N[currentLang].wf_translating;
+        progress.style.display = 'block';
+        progressBar.style.width = '0%';
+        
+        // Simulate progress
+        let prog = 0;
+        const progInterval = setInterval(() => {
+            prog = Math.min(prog + Math.random() * 8, 90);
+            progressBar.style.width = prog + '%';
+            progressText.textContent = Math.round(prog) + '%';
+        }, 500);
+        
+        try {
+            const formData = new FormData();
+            formData.append('file', wfFile);
+            formData.append('mode', wfMode);
+            formData.append('source', source);
+            formData.append('target', target);
+            
+            const resp = await fetch('/api/translate-workflow', { method: 'POST', body: formData });
+            
+            clearInterval(progInterval);
+            
+            if (!resp.ok) {
+                const errData = await resp.json();
+                throw new Error(errData.error || 'Unknown error');
+            }
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = '100%';
+            
+            // Download the file
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const cd = resp.headers.get('Content-Disposition');
+            let fname = wfFile.name.replace('.json', '') + '_' + target + '.json';
+            if (cd) {
+                const match = cd.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                if (match && match[1]) fname = match[1].replace(/['"]/g, '');
+            }
+            a.href = url;
+            a.download = fname;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            status.textContent = I18N[currentLang].wf_done;
+        } catch(e) {
+            clearInterval(progInterval);
+            status.textContent = I18N[currentLang].wf_error + e.message;
+            progressBar.style.width = '0%';
+        } finally {
+            btn.disabled = false;
+            btn.style.background = '#fff';
+            btn.style.color = '#000';
+            setTimeout(() => {
+                status.style.display = 'none';
+                progress.style.display = 'none';
+            }, 5000);
+        }
     });
     </script>
 </body>
